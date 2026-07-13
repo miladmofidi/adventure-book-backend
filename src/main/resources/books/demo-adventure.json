@@ -1,0 +1,154 @@
+{
+  "title": "The Prisoner",
+  "author": "Daniel El Fuego",
+  "difficulty": "EASY",
+  "categories": ["FICTION", "HORROR", "ADVENTURE"],
+  "sections": [
+    {
+      "id": 1,
+      "text": "You wake up in what seems to be a dark prison cell, on an old wooden bed. Metal bars are preventing you to escape from the room. There is no window.",
+      "type": "BEGIN",
+      "options": [
+        {
+          "description": "You try to open the door",
+          "gotoId": 500
+        },
+        {
+          "description": "You look under the bed",
+          "gotoId": 20
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "text": "You don't see anything, it's too dark.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Try to scan the area with your hands",
+          "gotoId": 30,
+          "consequence": {
+            "type": "LOSE_HEALTH",
+            "value": 2,
+            "text": "As you move your hands left and right under the bed, you cut yourself on a rusty nail."
+          }
+        },
+        {
+          "description": "Go back to the door",
+          "gotoId": 500
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "text": "You found what seems to be a door key.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Try to open the door with the key",
+          "gotoId": 500
+        },
+        {
+          "description": "Keep looking around",
+          "gotoId": 40
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "text": "You notice a loose stone in the wall near the floor.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Pull the stone out",
+          "gotoId": 200,
+          "consequence": {
+            "type": "LOSE_HEALTH",
+            "value": 1,
+            "text": "The stone scrapes your fingers as you work it free."
+          }
+        },
+        {
+          "description": "Go back to the door",
+          "gotoId": 1
+        }
+      ]
+    },
+    {
+      "id": 200,
+      "text": "Behind the stone you find a narrow passage leading into darkness.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Crawl through the passage",
+          "gotoId": 300
+        },
+        {
+          "description": "Go back to the cell",
+          "gotoId": 1
+        }
+      ]
+    },
+    {
+      "id": 300,
+      "text": "The passage opens into a dimly lit courtyard. You see the main gate to the north and hear running water to the east.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Sneak toward the main gate",
+          "gotoId": 1000
+        },
+        {
+          "description": "Follow the sound of running water",
+          "gotoId": 400
+        }
+      ]
+    },
+    {
+      "id": 400,
+      "text": "You find an underground stream flowing toward a rusty iron grate.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Force the grate open and crawl through",
+          "gotoId": 600,
+          "consequence": {
+            "type": "LOSE_HEALTH",
+            "value": 1,
+            "text": "The rusty grate cuts your arms as you squeeze through."
+          }
+        },
+        {
+          "description": "Go back to the courtyard",
+          "gotoId": 300
+        }
+      ]
+    },
+    {
+      "id": 500,
+      "text": "The door is locked. You push and pull but it won't budge.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Gather your thoughts and look around",
+          "gotoId": 1,
+          "consequence": {
+            "type": "LOSE_HEALTH",
+            "value": 1,
+            "text": "The frustration is getting to you. You feel weaker."
+          }
+        }
+      ]
+    },
+    {
+      "id": 600,
+      "text": "You crawl through the grate and emerge in the city sewers. After wading through knee-deep water, you find a ladder leading up to a manhole. You push the lid open and step into the streets. You are free.",
+      "type": "END"
+    },
+    {
+      "id": 1000,
+      "text": "You slip through the main gate unseen. The forest stretches before you under the moonlight. You run until your legs give out. You are free.",
+      "type": "END"
+    }
+  ]
+}
