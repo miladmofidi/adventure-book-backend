@@ -13,6 +13,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Represents an adventure book containing branching story sections.
+ * A book has metadata (title, author, difficulty, categories) and a list
+ * of sections that form the game narrative. Loaded from JSON at startup.
+ */
 @Entity
 @Table(name = "books")
 @Data

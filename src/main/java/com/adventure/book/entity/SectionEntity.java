@@ -11,6 +11,12 @@ import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A single section in the adventure book's branching narrative.
+ * Each section has a type (BEGIN, NODE, or END), narrative text,
+ * and zero or more options for the player to choose from.
+ * sectionNumber is the logical game ID (used for gotoId navigation).
+ */
 @Entity
 @Table(name = "sections")
 @Data

@@ -7,6 +7,12 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * A player choice within a section. Each option has a description,
+ * a gotoId (target section number to navigate to), and an optional
+ * consequence (health loss/gain). Multiple options per section form
+ * the branching decisions of the game.
+ */
 @Entity
 @Table(name = "options")
 @Data

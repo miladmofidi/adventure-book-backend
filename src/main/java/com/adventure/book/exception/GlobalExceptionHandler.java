@@ -12,6 +12,11 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Centralized exception handler for all REST controllers. Maps custom
+ * exceptions to appropriate HTTP status codes and structured JSON responses.
+ * Uses @RestControllerAdvice to catch exceptions globally.
+ */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {

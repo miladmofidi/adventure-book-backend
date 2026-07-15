@@ -20,6 +20,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Handles the player-scoped play flow with database-persisted sessions.
+ * Manages player CRUD, session lifecycle (start/choose/save/resume),
+ * and game state. Sessions are stored in the player_sessions table,
+ * allowing game progress to survive server restarts.
+ */
 @Service
 @RequiredArgsConstructor
 public class PlayerServiceImpl implements PlayerService {
@@ -31,6 +37,10 @@ public class PlayerServiceImpl implements PlayerService {
     private final BookRepository bookRepository;
     private final BookValidator bookValidator;
 
+    /**
+     * Creates a new player with the given name. Sets the creation timestamp
+     * via @PrePersist and returns the player info as a map.
+     */
     @Override
     @Transactional
     public Map<String, Object> createPlayer(String name) {
@@ -57,6 +67,11 @@ public class PlayerServiceImpl implements PlayerService {
         );
     }
 
+    /**
+     * Starts a new game session for a player on a specific book.
+     * Prevents duplicate active sessions for the same player+book.
+     * Persists the session to the database.
+     */
     @Override
     @Transactional
     public GameStateDTO startSession(Long playerId, String slug) {
@@ -87,6 +102,11 @@ public class PlayerServiceImpl implements PlayerService {
         return buildGameState(saved, null);
     }
 
+    /**
+     * Processes a player's choice in a persistent session. Validates session
+     * state, applies consequences, checks death/completion, navigates to
+     * the next section, and saves the updated session to the database.
+     */
     @Override
     @Transactional
     public GameStateDTO makeChoice(Long playerId, String slug, int optionIndex) {
@@ -151,6 +171,10 @@ public class PlayerServiceImpl implements PlayerService {
         return buildGameState(session, consequenceText);
     }
 
+    /**
+     * Saves the current game session by updating the lastPlayedAt timestamp.
+     * The session is already persisted — this confirms the save point.
+     */
     @Override
     @Transactional
     public Map<String, Object> saveSession(Long playerId, String slug) {
@@ -173,6 +197,10 @@ public class PlayerServiceImpl implements PlayerService {
         );
     }
 
+    /**
+     * Resumes a saved game session. Loads the session from the database
+     * and returns the current game state (section text, options, health).
+     */
     @Override
     @Transactional
     public GameStateDTO resumeSession(Long playerId, String slug) {
@@ -186,6 +214,7 @@ public class PlayerServiceImpl implements PlayerService {
         return buildGameState(session, null);
     }
 
+    /** Applies health change from a consequence, clamped to [0, MAX_HEALTH]. */
     private int applyConsequence(ConsequenceEntity consequence, int currentHealth) {
         return switch (consequence.getType()) {
             case LOSE_HEALTH -> Math.max(0, currentHealth - consequence.getValue());
@@ -193,6 +222,7 @@ public class PlayerServiceImpl implements PlayerService {
         };
     }
 
+    /** Finds a section by its sectionNumber (logical game ID, not DB primary key). */
     private SectionEntity findSection(BookEntity book, String sectionNumber) {
         return book.getSections().stream()
                 .filter(s -> String.valueOf(s.getSectionNumber()).equals(sectionNumber))
@@ -200,6 +230,10 @@ public class PlayerServiceImpl implements PlayerService {
                 .orElse(null);
     }
 
+    /**
+     * Retrieves a book and validates it. Throws 404 if not found, 422 if invalid.
+     * Used internally by session operations to ensure the book is playable.
+     */
     private BookEntity getValidBook(String slug) {
         BookEntity book = bookRepository.findBySlug(slug)
                 .orElseThrow(() -> new BookNotFoundException(slug));
@@ -212,6 +246,7 @@ public class PlayerServiceImpl implements PlayerService {
         return book;
     }
 
+    /** Builds the game state DTO with current section text, options, health, and status. */
     private GameStateDTO buildGameState(PlayerSessionEntity session, String consequenceText) {
         BookEntity book = session.getBook();
         SectionEntity section = findSection(book, session.getCurrentSectionId());

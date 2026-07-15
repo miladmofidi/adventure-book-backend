@@ -10,6 +10,11 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * Tracks an active or saved game session for a player on a specific book.
+ * Stores the current section, health, game status (PLAYING/DEAD/COMPLETED),
+ * and timestamps. Used by the PlayerController flow for persistent sessions.
+ */
 @Entity
 @Table(name = "player_sessions")
 @Data

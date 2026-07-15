@@ -12,6 +12,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+/**
+ * REST controller for player-scoped game sessions. Requires player creation
+ * first, then provides endpoints for session lifecycle: start, choose,
+ * save, and resume. Sessions are persisted to the database.
+ */
 @RestController
 @RequestMapping("/api/players")
 @RequiredArgsConstructor

@@ -16,6 +16,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST controller for book management. Provides endpoints for listing/searching
+ * books (paginated), getting book details (with on-demand validation), updating
+ * categories, and adding new books via API.
+ */
 @RestController
 @RequestMapping("/api/books")
 @RequiredArgsConstructor

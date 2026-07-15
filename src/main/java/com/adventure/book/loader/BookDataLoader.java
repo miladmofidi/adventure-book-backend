@@ -18,6 +18,12 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Loads adventure book data from JSON files in classpath:books/ at startup.
+ * Implements CommandLineRunner to auto-execute after Spring context init.
+ * Uses intermediate POJO records for JSON deserialization, then maps to
+ * JPA entities. Logs a summary of loaded/failed books.
+ */
 @Component
 @RequiredArgsConstructor
 @Slf4j

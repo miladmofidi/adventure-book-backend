@@ -8,6 +8,12 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * An optional effect applied when a player chooses an option.
+ * Contains the consequence type (LOSE_HEALTH or GAIN_HEALTH),
+ * the value (amount of health change), and a description text.
+ * Not every option has a consequence — only risky or rewarding choices.
+ */
 @Entity
 @Table(name = "consequences")
 @Data

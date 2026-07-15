@@ -11,6 +11,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Validates adventure book structure on-demand (not at load time).
+ * Checks: single BEGIN section, at least one END, unique section numbers,
+ * non-END sections have options, and all gotoId references are valid.
+ * Returns a list of error messages (empty = valid).
+ */
 @Component
 public class BookValidator {
 

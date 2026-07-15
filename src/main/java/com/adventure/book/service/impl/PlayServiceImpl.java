@@ -21,7 +21,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Handles the quick play flow (no player registration). Manages in-memory
+ * game sessions using ConcurrentHashMap. Each session tracks the player's
+ * current section, health, and game status. Supports starting games and
+ * making choices with consequence application.
+ */
 @Service
 @RequiredArgsConstructor
 public class PlayServiceImpl implements PlayService {
@@ -32,22 +39,26 @@ public class PlayServiceImpl implements PlayService {
     private final BookValidator bookValidator;
 
     private final Map<Long, PlayerSessionEntity> sessions = new ConcurrentHashMap<>();
-    private long sessionCounter = 0;
+    private final AtomicInteger sessionCounter = new AtomicInteger(0);
+    
 
+    /**
+     * Starts a new game session. Validates the book, finds the BEGIN section,
+     * creates an in-memory session with full health, and returns the initial
+     * game state with available options.
+     */
     @Override
     @Transactional
     public GameStateDTO startGame(String slug) {
         BookEntity book = getValidBook(slug);
+
 
         SectionEntity beginSection = book.getSections().stream()
                 .filter(s -> s.getType() == SectionType.BEGIN)
                 .findFirst()
                 .orElseThrow(() -> new InvalidBookException(slug, List.of("No BEGIN section found")));
 
-        long sessionId;
-        synchronized (this) {
-            sessionId = ++sessionCounter;
-        }
+        long sessionId = sessionCounter.incrementAndGet();
 
         PlayerSessionEntity session = PlayerSessionEntity.builder()
                 .id(sessionId)
@@ -64,6 +75,11 @@ public class PlayServiceImpl implements PlayService {
         return buildGameState(session, null);
     }
 
+    /**
+     * Processes a player's choice: validates session state, applies the
+     * chosen option's consequence (if any), checks for death/completion,
+     * navigates to the next section, and returns the updated game state.
+     */
     @Override
     @Transactional
     public GameStateDTO makeChoice(String slug, Long sessionId, int optionIndex) {
@@ -142,6 +158,7 @@ public class PlayServiceImpl implements PlayService {
         return book;
     }
 
+    /** Applies health change from a consequence, clamped to [0, MAX_HEALTH]. */
     private int applyConsequence(ConsequenceEntity consequence, int currentHealth) {
         return switch (consequence.getType()) {
             case LOSE_HEALTH -> Math.max(0, currentHealth - consequence.getValue());
@@ -149,6 +166,7 @@ public class PlayServiceImpl implements PlayService {
         };
     }
 
+    /** Finds a section by its sectionNumber (logical game ID, not DB primary key). */
     private SectionEntity findSection(BookEntity book, String sectionNumber) {
         return book.getSections().stream()
                 .filter(s -> String.valueOf(s.getSectionNumber()).equals(sectionNumber))
@@ -156,6 +174,7 @@ public class PlayServiceImpl implements PlayService {
                 .orElse(null);
     }
 
+    /** Builds the game state DTO with current section text, options, health, and status. */
     private GameStateDTO buildGameState(PlayerSessionEntity session, String consequenceText) {
         BookEntity book = session.getBook();
         SectionEntity section = findSection(book, session.getCurrentSectionId());

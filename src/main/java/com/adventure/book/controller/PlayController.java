@@ -9,6 +9,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST controller for quick game play (no player registration).
+ * Provides endpoints to start a game and make choices using in-memory
+ * sessions. Session IDs are returned on start and used for subsequent choices.
+ */
 @RestController
 @RequestMapping("/api/play")
 @RequiredArgsConstructor

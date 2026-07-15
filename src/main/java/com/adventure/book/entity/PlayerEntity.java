@@ -8,6 +8,11 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * Represents a registered player who can play adventure books.
+ * A player has a name and creation timestamp. Players can have
+ * multiple game sessions (player_sessions) for different books.
+ */
 @Entity
 @Table(name = "players")
 @Data

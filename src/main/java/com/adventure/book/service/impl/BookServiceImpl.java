@@ -26,6 +26,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Manages book CRUD operations, search, and on-demand validation.
+ * Books are loaded from JSON at startup without validation. This service
+ * validates books only when needed (get details, start game). Supports
+ * dynamic search with Specification pattern and pagination.
+ */
 @Service
 @RequiredArgsConstructor
 public class BookServiceImpl implements BookService {
@@ -33,6 +39,10 @@ public class BookServiceImpl implements BookService {
     private final BookRepository bookRepository;
     private final BookValidator bookValidator;
 
+    /**
+     * Searches books with optional filters (title, author, category, difficulty).
+     * Uses Specification pattern to build dynamic queries. Returns paginated results.
+     */
     @Override
     @Transactional(readOnly = true)
     public Page<BookSummaryDTO> searchBooks(String title, String author, Category category,
@@ -41,6 +51,10 @@ public class BookServiceImpl implements BookService {
         return bookRepository.findAll(spec, pageable).map(BookMapper::toSummary);
     }
 
+    /**
+     * Returns detailed book info including all sections and options.
+     * Validates the book first — throws 422 if the book is invalid.
+     */
     @Override
     @Transactional(readOnly = true)
     public BookDetailDTO getBookDetails(String slug) {
@@ -48,6 +62,10 @@ public class BookServiceImpl implements BookService {
         return BookMapper.toDetail(book);
     }
 
+    /**
+     * Adds or removes categories from a book. The action field ("ADD" or "REMOVE")
+     * determines whether categories are added or removed from the existing set.
+     */
     @Override
     @Transactional
     public BookDetailDTO updateCategories(String slug, CategoryUpdateRequest request) {
@@ -66,6 +84,10 @@ public class BookServiceImpl implements BookService {
         return BookMapper.toDetail(saved);
     }
 
+    /**
+     * Creates a new book from a request. Validates immediately and checks
+     * slug uniqueness. Throws 422 if validation fails or slug exists.
+     */
     @Override
     @Transactional
     public BookSummaryDTO addBook(CreateBookRequest request) {
@@ -84,6 +106,10 @@ public class BookServiceImpl implements BookService {
         return BookMapper.toSummary(saved);
     }
 
+    /**
+     * Retrieves a book and validates it. Throws 404 if not found, 422 if invalid.
+     * Used by getBookDetails, startGame, and makeChoice as a gatekeeper.
+     */
     @Override
     @Transactional(readOnly = true)
     public BookEntity getValidBook(String slug) {

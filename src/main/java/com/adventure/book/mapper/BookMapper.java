@@ -11,6 +11,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
 
+/**
+ * Maps BookEntity to DTOs (BookSummaryDTO for listings, BookDetailDTO for details).
+ * Handles the nested conversion of sections, options, and consequences.
+ * Stateless utility class with static methods — no Spring beans needed.
+ */
 public class BookMapper {
 
     private BookMapper() {}
